@@ -57,7 +57,6 @@ const profile: PortfolioProfile = {
     summary:
       "我专注于实用软件开发、可复现的机器学习工作流、数据结构，以及将复杂概念讲解清楚的技术内容创作。",
   },
-  resumeFile: sharedProfile.resumeFile,
   socialLinks: sharedProfile.socialLinks,
   about: {
     location: "加拿大阿尔伯塔省埃德蒙顿",

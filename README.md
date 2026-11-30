@@ -1,6 +1,6 @@
 # Portfolio
 
-A clean and professional portfolio template built with React, TypeScript, Vite, and Material UI. It helps developers showcase their background, technical skills, selected projects, resume, and contact information in an interactive layout.
+A clean and professional portfolio template built with React, TypeScript, Vite, and Material UI. It helps developers showcase their background, technical skills, selected projects, and contact information in an interactive layout.
 
 ## Live Demo
 
@@ -10,7 +10,7 @@ https://qfeng.beaverexp.com/
 
 - Interactive landing page with animated panel switching
 - Responsive header navigation
-- Hero section with resume download and social links
+- Hero section with social links
 - About, Skills, Projects, and Contact cards
 - Project cards linking to selected GitHub repositories
 - Material UI based layout and styling
@@ -41,4 +41,4 @@ Install the locked dependencies with `npm ci`, then run `npm run dev`.
 **2. Expanded project detail view**  
    Make each project card clickable and open a larger detail panel or modal window, where visitors can read more about the project background, methods, results, challenges, and technical implementation.  
 **3. Personal AI chatbot**  
-   Add a chatbot in the hero section that can answer questions about my background, skills, projects, resume, and learning experience based on selected personal documents and project files.  
+   Add a chatbot in the hero section that can answer questions about my background, skills, projects, and learning experience based on selected personal documents and project files.

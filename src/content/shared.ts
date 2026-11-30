@@ -2,7 +2,7 @@ import type { PortfolioProfile, Project, SkillGroup } from "./types";
 
 type SharedProfile = Pick<
   PortfolioProfile,
-  "name" | "initials" | "resumeFile" | "socialLinks"
+  "name" | "initials" | "socialLinks"
 > & {
   email: string;
   skillGroups: Omit<SkillGroup, "title">[];
@@ -12,7 +12,6 @@ type SharedProfile = Pick<
 const sharedProfile: SharedProfile = {
   name: "Qihang Feng",
   initials: "QF",
-  resumeFile: "Qihang_Feng_Resume.pdf",
   socialLinks: {
     linkedin: "https://www.linkedin.com/in/qihang-feng-48bb72395/",
     github: "https://github.com/QihangFeng",

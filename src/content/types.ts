@@ -72,7 +72,6 @@ export interface PortfolioProfile {
   siteTitle: string;
   initials: string;
   hero: HeroContent;
-  resumeFile: string;
   socialLinks: Record<SocialLinkId, string>;
   about: AboutContent;
   skillGroups: SkillGroup[];
@@ -92,7 +91,6 @@ export interface UiText {
     eyebrow: string;
     start: string;
     next: string;
-    downloadResume: string;
   };
   social: Record<SocialLinkId, string>;
   about: {

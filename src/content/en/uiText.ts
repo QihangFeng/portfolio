@@ -12,7 +12,6 @@ const uiText: UiText = {
     eyebrow: "Software Engineering Portfolio · Work in Progress",
     start: "Start",
     next: "Next",
-    downloadResume: "Download Resume",
   },
   social: {
     linkedin: "LinkedIn",

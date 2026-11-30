@@ -57,7 +57,6 @@ const profile: PortfolioProfile = {
     summary:
       "I focus on practical software development, reproducible machine learning workflows, data structures, and technical content that turns complex ideas into clear materials.",
   },
-  resumeFile: sharedProfile.resumeFile,
   socialLinks: sharedProfile.socialLinks,
   about: {
     location: "Edmonton, AB, Canada",

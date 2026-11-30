@@ -9,7 +9,6 @@ import {
 } from "@mui/material";
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import DownloadIcon from "@mui/icons-material/Download";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import YouTubeIcon from "@mui/icons-material/YouTube";
@@ -199,12 +198,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
 
             <Stack
               direction={{ xs: "column", sm: "row" }}
-              spacing={2}
-              sx={{ mt: 4, [PORTRAIT_LAYOUT]: {
-                mt: 3,
-                gap: 1.5,
-                "& > :not(style) ~ :not(style)": { mt: 0, ml: 0 },
-              } }}
+              sx={{ mt: 4, [PORTRAIT_LAYOUT]: { mt: 3 } }}
             >
               <Button
                 variant="contained"
@@ -222,34 +216,6 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
                 }}
               >
                 {hasPanelInLayout ? uiText.hero.next : uiText.hero.start}
-              </Button>
-
-              <Button
-                variant="outlined"
-                size="large"
-                disableRipple={isPortrait}
-                href={`${import.meta.env.BASE_URL}${profile.resumeFile}`}
-                download
-                startIcon={<DownloadIcon />}
-                sx={{
-                  textTransform: "none",
-                  fontWeight: 700,
-                  borderRadius: 2,
-                  px: 3,
-                  width: { xs: "100%", sm: "fit-content" },
-                  color: "text.primary",
-                  borderColor: "grey.400",
-                  backgroundColor: "rgba(255, 255, 255, 0.75)",
-                  backdropFilter: "blur(4px)",
-                  [PORTRAIT_LAYOUT]: { minHeight: 48 },
-
-                  "&:hover": {
-                    borderColor: "grey.600",
-                    backgroundColor: "rgba(245, 245, 245, 0.9)",
-                  },
-                }}
-              >
-                {uiText.hero.downloadResume}
               </Button>
             </Stack>
 

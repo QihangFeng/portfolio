@@ -12,7 +12,6 @@ const uiText: UiText = {
     eyebrow: "软件工程作品集 · 开发中",
     start: "开始",
     next: "下一项",
-    downloadResume: "下载简历",
   },
   social: {
     linkedin: "LinkedIn",
