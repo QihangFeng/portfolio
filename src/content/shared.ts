@@ -41,7 +41,7 @@ const sharedProfile: SharedProfile = {
     },
     {
       id: "tools",
-      skills: ["Git", "GitHub", "pytest", "VS Code", "JupyterLab"],
+      skills: ["Git", "GitHub", "GitHub Actions", "pytest", "VS Code", "JupyterLab"],
     },
   ],
   projects: [
