@@ -8,21 +8,19 @@ function Footer() {
     <Box
       component="footer"
       sx={{
-        mt: 0, // margin-top
-        py: 3, // padding-top, padding-bottom
-        borderTop: "1px solid #e5e7eb",
-        backgroundColor: "#fafafa",
-        justifyContent: "center",
+        py: 3,
+        borderTop: "1px solid",
+        borderColor: "divider",
+        bgcolor: "background.paper",
         [PORTRAIT_LAYOUT]: {
           px: 3,
           py: 2,
-          backgroundColor: "rgba(250, 250, 250, 0.85)",
         },
       }}
     >
       <Typography
         variant="body2"
-        color="text.secondary"
+        color="textSecondary"
         sx={{
           textAlign: "center",
           [PORTRAIT_LAYOUT]: { fontSize: "0.75rem", lineHeight: 1.6 },

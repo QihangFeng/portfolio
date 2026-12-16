@@ -3,181 +3,55 @@ import { Avatar, Box, Divider, Stack, Typography } from "@mui/material";
 import SchoolIcon from "@mui/icons-material/School";
 import WorkIcon from "@mui/icons-material/Work";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
-import LiquidGlassCard from "./LiquidGlassCard";
+import PortfolioCard from "./PortfolioCard";
 import { useContent } from "../content/useContent";
-import { PORTRAIT_LAYOUT } from "../theme/portrait";
 
-function AboutCard() {
+export default function AboutCard() {
   const { profile, uiText } = useContent();
+  const { about } = profile;
+
   return (
-    <LiquidGlassCard
-      sx={{
-        [PORTRAIT_LAYOUT]: {
-          "& .MuiTypography-h5": { fontSize: "1.2rem", lineHeight: 1.35 },
-          "& .MuiTypography-h6": { fontSize: "1rem", lineHeight: 1.4 },
-          "& .MuiTypography-body2": { lineHeight: 1.5 },
-        },
-      }}
-    >
-      <Stack spacing={3}>
-        {/* Header */}
-        <Stack
-          direction={"row"}
-          sx={{
-            justifyContent: "space-around",
-            alignItems: "center",
-            [PORTRAIT_LAYOUT]: {
-              display: "grid",
-              gridTemplateColumns: {
-                xs: "72px minmax(0, 1fr)",
-                sm: "88px minmax(0, 1fr)",
-              },
-              gap: 2,
-              alignItems: "start",
-              "@media (max-width: 399.95px)": {
-                gridTemplateColumns: "minmax(0, 1fr)",
-                justifyItems: "center",
-                textAlign: "center",
-              },
-            },
-          }}
-        >
-          <Avatar
-            sx={{
-              width: "clamp(96px, 10vw, 128px)",
-              height: "clamp(96px, 10vw, 128px)",
-              fontSize: 40,
-              fontWeight: 800,
-              bgcolor: "primary.main",
-              [PORTRAIT_LAYOUT]: {
-                width: { xs: 72, sm: 88 },
-                height: { xs: 72, sm: 88 },
-                fontSize: { xs: 28, sm: 32 },
-              },
-            }}
-          >
-            {profile.initials}
-          </Avatar>
-
-          <Box
-            sx={{
-              width: "65%",
-              [PORTRAIT_LAYOUT]: {
-                width: "auto",
-                minWidth: 0,
-                "@media (max-width: 399.95px)": { width: "100%" },
-              },
-            }}
-          >
-            <Typography
-              variant="h4"
-              sx={{
-                fontWeight: 600,
-                [PORTRAIT_LAYOUT]: {
-                  fontSize: { xs: "1.4rem", sm: "1.75rem" },
-                  lineHeight: 1.25,
-                },
-              }}
-            >
-              {profile.name}
-            </Typography>
-
-            <Stack
-              direction={"row"}
-              sx={{
-                alignItems: "center",
-                [PORTRAIT_LAYOUT]: {
-                  mt: 0.75,
-                  alignItems: "flex-start",
-                  gap: 0.5,
-                  "@media (max-width: 399.95px)": { justifyContent: "center" },
-                },
-              }}
-            >
-              <LocationOnIcon
-                sx={{ [PORTRAIT_LAYOUT]: { fontSize: 18, mt: 0.25, flexShrink: 0 } }}
-              />
-              <Typography color="text.secondary">
-                {profile.about.location}
-              </Typography>
-            </Stack>
-
-            <Typography
-              color="text.secondary"
-              sx={{
-                mt: 1,
-                ml: 0.6,
-                [PORTRAIT_LAYOUT]: { ml: 0, fontSize: "0.9375rem", lineHeight: 1.5 },
-              }}
-            >
-              {profile.about.role}
-            </Typography>
-
-            <Typography
-              color="text.secondary"
-              sx={{
-                ml: 0.6,
-                [PORTRAIT_LAYOUT]: { ml: 0, mt: 0.5, fontSize: "0.9375rem" },
-              }}
-            >
-              {profile.about.gpa}
-            </Typography>
-
-            <Typography
-              color="text.secondary"
-              sx={{
-                ml: 0.6,
-                [PORTRAIT_LAYOUT]: { ml: 0, mt: 0.5, fontSize: "0.9375rem", lineHeight: 1.5 },
-              }}
-            >
-              {profile.about.graduation}
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Divider />
-
-        {/* Technical Experience */}
+    <PortfolioCard>
+      <Stack spacing={3} divider={<Divider />}>
         <Box>
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ mb: 1.5, alignItems: "center" }}
-          >
-            <WorkIcon sx={{ color: "primary.main" }} />
-            <Typography variant="h5" sx={{ fontWeight: 600 }}>
-              {uiText.about.experienceHeading}
-            </Typography>
-          </Stack>
-
-          {profile.about.experience.map((experience) => (
-            <Box
-              key={`${experience.title}-${experience.period}`}
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <Avatar
               sx={{
-                p: 2,
-                borderRadius: 3,
-                backgroundColor: "rgba(255,255,255,.64)",
-                border: "1px solid rgba(78,118,161,.13)",
-                [PORTRAIT_LAYOUT]: { px: 1.5 },
+                width: { xs: 52, sm: 72 },
+                height: { xs: 52, sm: 72 },
+                fontSize: { xs: 20, sm: 28 },
+                fontWeight: 700,
+                bgcolor: "primary.main",
               }}
             >
-              <Typography variant="h6">{experience.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {experience.period}
-              </Typography>
-              <Stack
-                direction={"row"}
-                sx={{
-                  alignItems: "center",
-                  [PORTRAIT_LAYOUT]: { alignItems: "flex-start", gap: 0.5, mt: 0.5 },
-                }}
-              >
-                <LocationOnIcon sx={{ fontSize: 16 }} />
-                <Typography variant="body2" color="text.secondary">
-                  {experience.location}
-                </Typography>
-              </Stack>
+              {profile.initials}
+            </Avatar>
+            <Box>
+              <Typography variant="h4" component="h2">{profile.name}</Typography>
+              <Typography color="textSecondary" sx={{ mt: 0.5 }}>{about.role}</Typography>
+            </Box>
+          </Stack>
+          <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap", columnGap: 2, rowGap: 0.5, mt: 2 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+              <LocationOnIcon sx={{ fontSize: 16 }} />
+              {about.location}
+            </Typography>
+            <Typography variant="body2" color="textSecondary">{about.gpa}</Typography>
+            <Typography variant="body2" color="textSecondary">{about.graduation}</Typography>
+          </Stack>
+        </Box>
 
+        <Stack spacing={2}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+            <WorkIcon color="primary" fontSize="small" />
+            <Typography variant="h5" component="h3">{uiText.about.experienceHeading}</Typography>
+          </Stack>
+          {about.experience.map((experience) => (
+            <Box key={`${experience.title}-${experience.period}`}>
+              <Typography variant="h6" component="h4">{experience.title}</Typography>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
+                {experience.location} · {experience.period}
+              </Typography>
               <Box
                 component="ul"
                 sx={{
@@ -186,74 +60,35 @@ function AboutCard() {
                   pl: 2.5,
                   color: "text.secondary",
                   "& li + li": { mt: 0.75 },
+                  "& li::marker": { color: "primary.main" },
                 }}
               >
                 {experience.highlights.map((highlight) => (
-                  <Typography
-                    component="li"
-                    variant="body1"
-                    key={highlight}
-                    sx={{ lineHeight: 1.5 }}
-                  >
-                    {highlight}
-                  </Typography>
+                  <Typography component="li" key={highlight}>{highlight}</Typography>
                 ))}
               </Box>
             </Box>
           ))}
-        </Box>
+        </Stack>
 
-        {/* Education */}
-        <Box>
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ mb: 1.5, alignItems: "center" }}
-          >
-            <SchoolIcon sx={{ color: "primary.main" }} />
-            <Typography variant="h5" sx={{ fontWeight: 600 }}>
-              {uiText.about.educationHeading}
-            </Typography>
+        <Stack spacing={2}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+            <SchoolIcon color="primary" fontSize="small" />
+            <Typography variant="h5" component="h3">{uiText.about.educationHeading}</Typography>
           </Stack>
-
-          <Stack spacing={2}>
-            {profile.about.education.map((education) => (
-              <Box
-                key={`${education.degree}-${education.period}`}
-                sx={{
-                  p: 2,
-                  borderRadius: 3,
-                  backgroundColor: "rgba(255,255,255,.64)",
-                  border: "1px solid rgba(78,118,161,.13)",
-                  [PORTRAIT_LAYOUT]: { px: 1.5 },
-                }}
-              >
-                <Typography variant="h6">{education.degree}</Typography>
-
-                <Typography variant="body2" color="text.secondary">
-                  {education.period}
-                </Typography>
-
-                <Typography variant="body2" color="text.secondary">
-                  {education.institution}
-                </Typography>
-
-                {education.detail && (
-                  <Typography
-                    variant="body1"
-                    color="text.secondary"
-                    sx={{ mt: 1 }}
-                  >
-                    {education.detail}
-                  </Typography>
-                )}
-              </Box>
-            ))}
-          </Stack>
-        </Box>
+          {about.education.map((education) => (
+            <Box key={`${education.degree}-${education.period}`}>
+              <Typography variant="h6" component="h4">{education.degree}</Typography>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
+                {education.institution} · {education.period}
+              </Typography>
+              {education.detail && (
+                <Typography color="textSecondary" sx={{ mt: 0.75 }}>{education.detail}</Typography>
+              )}
+            </Box>
+          ))}
+        </Stack>
       </Stack>
-    </LiquidGlassCard>
+    </PortfolioCard>
   );
 }
-
-export default AboutCard;

@@ -5,6 +5,8 @@ import "@fontsource/roboto/700.css";
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ThemeProvider } from "@mui/material/styles";
+import { portfolioTheme } from "./theme/portfolio";
 import App from './App'
 import "./index.css";
 import { contentByLanguage } from "./content";
@@ -20,8 +22,10 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <LanguageProvider>
-      <App />
-    </LanguageProvider>
+    <ThemeProvider theme={portfolioTheme}>
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
+    </ThemeProvider>
   </StrictMode>,
 )

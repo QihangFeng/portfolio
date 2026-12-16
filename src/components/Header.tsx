@@ -25,7 +25,8 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
           color: "text.primary",
           backgroundColor: "#fff",
           "@media (max-height: 500px)": { position: "static" },
-          borderBottom: "1px solid rgba(100,116,139,0.14)",
+          borderBottom: "1px solid",
+          borderColor: "divider",
           pt: "env(safe-area-inset-top, 0px)",
           zIndex: 1300,
         }}
@@ -72,8 +73,8 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
               fontWeight: 600,
               fontSize: "0.8125rem",
               whiteSpace: "nowrap",
-              borderColor: "rgba(25,118,210,0.22)",
-              backgroundColor: "white",
+              borderColor: "divider",
+              color: "text.secondary",
             }}
           >
             {uiText.language.buttonLabel}
@@ -85,9 +86,10 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
   return (
     <AppBar
       position="sticky"
-      elevation={1}
+      elevation={0}
       sx={{
         backgroundColor: "white",
+        boxShadow: "inset 0 -1px #e2e8f0",
         color: "text.primary",
         pt: { xs: 7, md: 0 },
       }}
@@ -114,7 +116,8 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
                 position: "absolute",
                 left: 0,
                 width: "var(--nav-button-width)",
-                height: "44px",
+                bottom: 0,
+                height: "3px",
                 borderRadius: 2,
                 backgroundColor: "primary.main",
                 transform: `translateX(calc(${activeIndex} * (var(--nav-button-width) + var(--nav-gap))))`,
@@ -137,16 +140,14 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
                     px: { xs: 0.5, md: 2 },
                     zIndex: 1,
                     color:
-                      activePanel === item.value ? "white" : "text.primary",
+                      activePanel === item.value ? "primary.main" : "text.secondary",
                     textTransform: "none",
                     fontSize: { xs: "13px", sm: "14px", md: "16px" },
-                    fontWeight: 600,
-                    fontFamily: "Arial, sans-serif",
-                    fontStyle: "normal",
+                    fontWeight: activePanel === item.value ? 700 : 500,
                     borderRadius: 2,
                     transition: "color 250ms ease",
                     "&:hover": {
-                      backgroundColor: "transparent",
+                      color: "primary.main",
                     },
                   }}
                 >
@@ -175,7 +176,8 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
           textTransform: "none",
           whiteSpace: "nowrap",
           fontWeight: 600,
-          backgroundColor: "white",
+          borderColor: "divider",
+          color: "text.secondary",
         }}
       >
         {uiText.language.buttonLabel}

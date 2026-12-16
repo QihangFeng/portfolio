@@ -19,8 +19,7 @@ function App() {
     "(hover: none), (pointer: coarse), (any-pointer: coarse) and (max-width: 1366px) and (max-aspect-ratio: 3/2)",
   );
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const lightweight = isPortrait || touchLayout;
-  const instant = lightweight || reduceMotion;
+  const instant = isPortrait || touchLayout || reduceMotion;
 
   function navigateToPanel(update: SetStateAction<PanelId>) {
     const panel = typeof update === "function" ? update(activePanel) : update;
@@ -39,10 +38,11 @@ function App() {
     <Box
       lang={language}
       data-portrait-layout={isPortrait ? "true" : undefined}
-      data-lightweight={lightweight ? "true" : undefined}
       data-instant={instant ? "true" : undefined}
       sx={{
         minHeight: isPortrait ? "100svh" : "100vh",
+        color: "text.primary",
+        bgcolor: "background.default",
         display: "flex",
         flexDirection: "column",
         // The projected card can extend past the page mid-flip and trigger a scrollbar.

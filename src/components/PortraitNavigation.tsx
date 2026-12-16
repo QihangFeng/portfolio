@@ -31,7 +31,8 @@ function PortraitNavigation({ activePanel, setActivePanel }: NavigationProps) {
         right: 0,
         zIndex: 1300,
         pb: "env(safe-area-inset-bottom, 0px)",
-        borderTop: "1px solid rgba(100, 116, 139, 0.18)",
+        borderTop: "1px solid",
+        borderColor: "divider",
         backgroundColor: "#fff",
         boxShadow: "0 -4px 20px rgba(15,23,42,0.045)",
       }}
@@ -57,17 +58,17 @@ function PortraitNavigation({ activePanel, setActivePanel }: NavigationProps) {
               gap: 0.5,
               color: "text.secondary",
               "& .MuiBottomNavigationAction-label": {
-                fontSize: "0.6875rem",
-                fontWeight: 600,
-                "&.Mui-selected": { fontSize: "0.6875rem" },
+                fontSize: "0.75rem",
+                fontWeight: 500,
+                "&.Mui-selected": { fontSize: "0.75rem", fontWeight: 700 },
               },
               "& .MuiSvgIcon-root": { fontSize: 23 },
               "&.Mui-selected": {
                 color: "primary.main",
                 "& .MuiSvgIcon-root": {
-                  backgroundColor: "rgba(25,118,210,0.09)",
+                  backgroundColor: "#eff6ff",
                   borderRadius: 2,
-                  boxShadow: "0 0 0 5px rgba(25,118,210,0.09)",
+                  boxShadow: "0 0 0 5px #eff6ff",
                 },
               },
             }}

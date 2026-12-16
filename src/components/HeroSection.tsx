@@ -110,7 +110,7 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
             direction={hasPanelInLayout ? -1 : 1}
             sx={{
               maxWidth: hasPanelInLayout ? 680 : 760,
-              color: "#152439",
+              color: "text.primary",
               mx: hasPanelInLayout ? 0 : "auto",
               transform: hasPanelInLayout
                 ? "translateX(-10px)"
@@ -135,7 +135,8 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
                 [PORTRAIT_LAYOUT]: {
                   fontSize: "0.625rem",
                   lineHeight: 1.8,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1,
+                  textWrap: "balance",
                 },
               }}
             >
@@ -165,10 +166,10 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
             </Typography>
 
             <Typography
-              variant="h5"
+              variant="body1"
               sx={{
                 mt: 2,
-                color: "#40536a",
+                color: "#334155",
                 fontSize: hasPanelInLayout ? "clamp(1.125rem, 1.85vw, 1.5rem)" : "1.5rem",
                 lineHeight: 1.5,
                 [PORTRAIT_LAYOUT]: {
@@ -184,8 +185,8 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
             <Typography
               variant="body1"
               sx={{
-                mt: 3,
-                color: "#53657a",
+                mt: 2,
+                color: "text.secondary",
                 lineHeight: 1.8,
                 [PORTRAIT_LAYOUT]: {
                   mt: 2,
@@ -199,7 +200,8 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
 
             <Stack
               direction={{ xs: "column", sm: "row" }}
-              sx={{ mt: 4, [PORTRAIT_LAYOUT]: { mt: 3 } }}
+              spacing={{ xs: 2, sm: 3 }}
+              sx={{ mt: 4, alignItems: "center", [PORTRAIT_LAYOUT]: { mt: 3 } }}
             >
               <Button
                 variant="contained"
@@ -208,7 +210,7 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
                 onClick={handleMainButtonClick}
                 endIcon={<ArrowForwardIcon />}
                 sx={{
-                  textTransform: "none",
+                  minHeight: 46,
                   fontWeight: 700,
                   borderRadius: 2,
                   px: 3,
@@ -218,52 +220,61 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
               >
                 {hasPanelInLayout ? uiText.hero.next : uiText.hero.start}
               </Button>
-            </Stack>
-
-            <Stack
-              direction="row"
-              spacing={2}
-              sx={{
-                mt: 4,
-                alignItems: "center",
-                [PORTRAIT_LAYOUT]: {
-                  mt: 3,
-                  "& .MuiIconButton-root": { width: 48, height: 48 },
-                },
-              }}
-            >
-              <IconButton
-                disableRipple={instant}
-                href={profile.socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={uiText.social.linkedin}
-                sx={{ color: "#0A66C2" }}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                sx={{
+                  alignItems: "center",
+                  position: "relative",
+                  pl: { sm: 2 },
+                  "&::before": {
+                    content: '""',
+                    display: { xs: "none", sm: "block" },
+                    position: "absolute",
+                    left: 0,
+                    height: 24,
+                    borderLeft: "1px solid",
+                    borderColor: "divider",
+                  },
+                  "& .MuiIconButton-root": {
+                    color: "text.secondary",
+                    width: 44,
+                    height: 44,
+                    "&:hover": { color: "primary.main" },
+                  },
+                  "& .MuiSvgIcon-root": { fontSize: 27 },
+                }}
               >
-                <LinkedInIcon fontSize="large" />
-              </IconButton>
+                <IconButton
+                  disableRipple={instant}
+                  href={profile.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={uiText.social.linkedin}
+                >
+                  <LinkedInIcon />
+                </IconButton>
 
-              <IconButton
-                disableRipple={instant}
-                href={profile.socialLinks.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={uiText.social.github}
-                sx={{ color: "#181717" }}
-              >
-                <GitHubIcon fontSize="large" />
-              </IconButton>
+                <IconButton
+                  disableRipple={instant}
+                  href={profile.socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={uiText.social.github}
+                >
+                  <GitHubIcon />
+                </IconButton>
 
-              <IconButton
-                disableRipple={instant}
-                href={profile.socialLinks.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={uiText.social.youtube}
-                sx={{ color: "#FF0000" }}
-              >
-                <YouTubeIcon fontSize="large" />
-              </IconButton>
+                <IconButton
+                  disableRipple={instant}
+                  href={profile.socialLinks.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={uiText.social.youtube}
+                >
+                  <YouTubeIcon />
+                </IconButton>
+              </Stack>
             </Stack>
           </ParticleFlowGroup>
 

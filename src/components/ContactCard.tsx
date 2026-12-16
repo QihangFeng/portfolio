@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 
 import EmailIcon from "@mui/icons-material/Email";
-import LiquidGlassCard from "./LiquidGlassCard";
+import PortfolioCard from "./PortfolioCard";
 import { useContent } from "../content/useContent";
 import { PORTRAIT_LAYOUT } from "../theme/portrait";
 
@@ -19,15 +19,6 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const contactLinks = [
-    {
-      label: uiText.contact.emailLabel,
-      value: profile.contact.email,
-      href: `mailto:${profile.contact.email}`,
-      icon: <EmailIcon />,
-    },
-  ];
 
   function handleSubmit() {
     setStatus("sending");
@@ -43,7 +34,7 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
   }
 
   return (
-    <LiquidGlassCard
+    <PortfolioCard
       sx={{
         [PORTRAIT_LAYOUT]: {
           "& .MuiInputBase-input": { fontSize: "1rem" },
@@ -53,56 +44,23 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
     >
       <Stack spacing={3}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 600 }}>
+          <Typography variant="h4" component="h2">
             {uiText.contact.heading}
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mt: 1, lineHeight: 1.5 }}>
+          <Typography color="textSecondary" sx={{ mt: 1 }}>
             {profile.contact.introduction}
           </Typography>
+          <Button
+            disableRipple={disableRipple}
+            href={`mailto:${profile.contact.email}`}
+            aria-label={`${uiText.contact.emailLabel}: ${profile.contact.email}`}
+            startIcon={<EmailIcon />}
+            sx={{ mt: 1, minHeight: 44, px: 0.5, fontSize: "1rem", overflowWrap: "anywhere" }}
+          >
+            {profile.contact.email}
+          </Button>
         </Box>
-
-        <Divider />
-
-        <Stack spacing={2}>
-          {contactLinks.map((item) => (
-            <Button
-              key={item.label}
-              disableRipple={disableRipple}
-              href={item.href}
-              startIcon={item.icon}
-              sx={{
-                justifyContent: "flex-start",
-                textTransform: "none",
-                p: 2,
-                borderRadius: 3,
-                backgroundColor: "rgba(255,255,255,.64)",
-                border: "1px solid rgba(78,118,161,.13)",
-                color: "text.primary",
-                transition: "background-color 180ms ease",
-                "&:hover": {
-                  backgroundColor: "white",
-                },
-                [PORTRAIT_LAYOUT]: {
-                  minHeight: 60,
-                  minWidth: 0,
-                },
-              }}
-            >
-              <Box
-                sx={{
-                  textAlign: "left",
-                  [PORTRAIT_LAYOUT]: { minWidth: 0, overflowWrap: "anywhere" },
-                }}
-              >
-                <Typography>{item.label}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {item.value}
-                </Typography>
-              </Box>
-            </Button>
-          ))}
-        </Stack>
 
         <Divider />
 
@@ -121,7 +79,7 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
           target="web3forms-hidden-frame"
           onSubmit={handleSubmit}
         >
-          <Typography variant="h6" sx={{ mb: 2 }}>
+          <Typography variant="h5" component="h3" sx={{ mb: 2.5 }}>
             {uiText.contact.quickMessageHeading}
           </Typography>
 
@@ -212,13 +170,13 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
                 </Typography>
               )}
             </Stack>
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {uiText.contact.helperText}
             </Typography>
           </Stack>
         </Box>
       </Stack>
-    </LiquidGlassCard>
+    </PortfolioCard>
   );
 }
 
