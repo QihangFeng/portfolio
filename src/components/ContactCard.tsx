@@ -45,19 +45,7 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
   return (
     <LiquidGlassCard
       sx={{
-        p: { xs: 3, md: 4 },
-        borderRadius: 4,
-        height: { md: "75vh" },
-        overflow: "auto",
-        border: "1px solid",
-        borderColor: "divider",
-        backgroundColor: "#fafafa",
         [PORTRAIT_LAYOUT]: {
-          p: { xs: 2.5, sm: 3 },
-          height: "auto",
-          maxHeight: "none",
-          overflow: "visible",
-          "& .MuiTypography-h4": { fontSize: "1.75rem", lineHeight: 1.25 },
           "& .MuiInputBase-input": { fontSize: "1rem" },
           "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { minHeight: 48 },
         },
@@ -88,20 +76,16 @@ function ContactCard({ disableRipple }: { disableRipple?: boolean }) {
                 textTransform: "none",
                 p: 2,
                 borderRadius: 3,
-                backgroundColor: "white",
-                border: "1px solid",
-                borderColor: "divider",
+                backgroundColor: "rgba(255,255,255,.64)",
+                border: "1px solid rgba(78,118,161,.13)",
                 color: "text.primary",
-                transition: "all 250ms ease",
+                transition: "background-color 180ms ease",
                 "&:hover": {
-                  transform: "translateY(-3px)",
-                  boxShadow: 3,
                   backgroundColor: "white",
                 },
                 [PORTRAIT_LAYOUT]: {
                   minHeight: 60,
                   minWidth: 0,
-                  "&:hover": { transform: "none", boxShadow: "none" },
                 },
               }}
             >

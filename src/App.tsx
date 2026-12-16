@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SetStateAction } from "react";
-import { Box } from "@mui/material";
+import { Box, useMediaQuery } from "@mui/material";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -14,6 +14,13 @@ function App() {
   const { language, profile } = useContent();
   const [activePanel, setActivePanel] = useState<PanelId>("home");
   const { isPortrait, layoutVersion } = usePortraitLayout();
+  // A touch-capable widescreen laptop can still have a mouse as its primary input.
+  const touchLayout = useMediaQuery(
+    "(hover: none), (pointer: coarse), (any-pointer: coarse) and (max-width: 1366px) and (max-aspect-ratio: 3/2)",
+  );
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const lightweight = isPortrait || touchLayout;
+  const instant = lightweight || reduceMotion;
 
   function navigateToPanel(update: SetStateAction<PanelId>) {
     const panel = typeof update === "function" ? update(activePanel) : update;
@@ -32,17 +39,28 @@ function App() {
     <Box
       lang={language}
       data-portrait-layout={isPortrait ? "true" : undefined}
+      data-lightweight={lightweight ? "true" : undefined}
+      data-instant={instant ? "true" : undefined}
       sx={{
         minHeight: isPortrait ? "100svh" : "100vh",
         display: "flex",
         flexDirection: "column",
+        // The projected card can extend past the page mid-flip and trigger a scrollbar.
+        ...(!instant && { overflow: "clip" }),
         ...(isPortrait && {
           boxSizing: "border-box",
-          pb: "calc(72px + env(safe-area-inset-bottom, 0px))",
+          "--nav-height": "68px",
+          "@media (max-height: 500px)": { "--nav-height": "56px" },
+          pb: "calc(var(--nav-height) + env(safe-area-inset-bottom, 0px))",
         }),
       }}
     >
-      <Header activePanel={activePanel} setActivePanel={navigateToPanel} isPortrait={isPortrait} />
+      <Header
+        activePanel={activePanel}
+        setActivePanel={navigateToPanel}
+        isPortrait={isPortrait}
+        instant={instant}
+      />
 
       <Box
         component="main"
@@ -57,7 +75,7 @@ function App() {
         <HeroSection
           activePanel={activePanel}
           setActivePanel={navigateToPanel}
-          isPortrait={isPortrait}
+          instant={instant}
           layoutVersion={layoutVersion}
         />
       </Box>

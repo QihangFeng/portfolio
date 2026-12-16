@@ -9,8 +9,8 @@ const uiText: UiText = {
     { label: "Contact", value: "contact" },
   ],
   hero: {
-    eyebrow: "Software Engineering Portfolio · Work in Progress",
-    start: "Start",
+    eyebrow: "Full-Stack Development & Artificial Intelligence",
+    start: "Explore My Work",
     next: "Next",
   },
   social: {

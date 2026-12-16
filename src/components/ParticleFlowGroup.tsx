@@ -1,22 +1,22 @@
 import { useLayoutEffect, useRef } from "react";
-import { Box, useMediaQuery } from "@mui/material";
+import { Box } from "@mui/material";
 import type { BoxProps } from "@mui/material";
+import { DISSOLVE_DURATION, FLOW_DURATION, REASSEMBLE_DURATION } from "../theme/motion";
 
 interface Particle {
   x: number;
   y: number;
-  normalizedX: number;
-  normalizedY: number;
-  red: number;
-  green: number;
-  blue: number;
+  color: string;
   alpha: number;
   radius: number;
 }
 
 interface FlowParticle extends Particle {
   delay: number;
-  curve: number;
+  dx: number;
+  dy: number;
+  bendX: number;
+  bendY: number;
 }
 
 interface ElementSnapshot {
@@ -24,11 +24,13 @@ interface ElementSnapshot {
   image: HTMLCanvasElement;
   particles: Particle[];
   sourceElement: HTMLElement;
+  scrollY: number;
 }
 
 interface FlowCanvas {
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
+  bounds: DOMRect;
 }
 
 interface ParticleFlowGroupProps extends BoxProps {
@@ -41,9 +43,6 @@ interface ParticleFlowGroupProps extends BoxProps {
 
 type ElementRenderer = typeof import("html2canvas")["default"];
 
-const DISSOLVE_DURATION = 100;
-const FLOW_DURATION = 400;
-const REASSEMBLE_DURATION = 150;
 const PARTICLE_DURATION =
   DISSOLVE_DURATION + FLOW_DURATION + REASSEMBLE_DURATION;
 let rendererPromise: Promise<ElementRenderer> | undefined;
@@ -62,11 +61,11 @@ function seededValue(seed: number) {
 
 async function captureElementSnapshot(
   root: HTMLElement,
+  rootRect: DOMRect,
   maxParticles: number,
 ): Promise<ElementSnapshot> {
   const marker = `particle-flow-${performance.now()}-${Math.random()}`;
-  const html2canvas = await loadElementRenderer();
-  const rootRect = root.getBoundingClientRect();
+  const scrollY = window.scrollY;
   const sourceElement = root.cloneNode(true) as HTMLElement;
 
   sourceElement.style.opacity = "1";
@@ -75,6 +74,7 @@ async function captureElementSnapshot(
   root.dataset.particleFlowCapture = marker;
 
   try {
+    const html2canvas = await loadElementRenderer();
     const renderedElement = await html2canvas(root, {
       backgroundColor: null,
       logging: false,
@@ -118,13 +118,9 @@ async function captureElementSnapshot(
         const seed = x * 0.73 + y * 1.37;
 
         particles.push({
-          x: rootRect.left + localX,
-          y: rootRect.top + localY,
-          normalizedX: localX / Math.max(rootRect.width, 1),
-          normalizedY: localY / Math.max(rootRect.height, 1),
-          red: pixels[pixelIndex],
-          green: pixels[pixelIndex + 1],
-          blue: pixels[pixelIndex + 2],
+          x: localX,
+          y: localY,
+          color: `rgb(${pixels[pixelIndex]},${pixels[pixelIndex + 1]},${pixels[pixelIndex + 2]})`,
           alpha: alpha / 255,
           radius: 0.72 + seededValue(seed + 5.8) * 0.42,
         });
@@ -142,6 +138,7 @@ async function captureElementSnapshot(
 
     return {
       rect: rootRect,
+      scrollY,
       image: renderedElement,
       particles: sampledParticles,
       sourceElement,
@@ -153,12 +150,12 @@ async function captureElementSnapshot(
   }
 }
 
-function createSourceOverlay(snapshot: ElementSnapshot): HTMLElement | null {
-  if (!snapshot.sourceElement) return null;
-
+function createSourceOverlay(snapshot: ElementSnapshot): HTMLElement {
   const overlay = snapshot.sourceElement.cloneNode(true) as HTMLElement;
 
+  overlay.inert = true;
   overlay.setAttribute("aria-hidden", "true");
+  overlay.dataset.html2canvasIgnore = "true";
   Object.assign(overlay.style, {
     position: "fixed",
     left: `${snapshot.rect.left}px`,
@@ -178,30 +175,41 @@ function createSourceOverlay(snapshot: ElementSnapshot): HTMLElement | null {
   return overlay;
 }
 
-function createFlowCanvas(): FlowCanvas {
+function createFlowCanvas(source: DOMRect, target: DOMRect): FlowCanvas {
+  // Cover both silhouettes plus the maximum arc, not the whole display.
+  const left = Math.floor(Math.min(source.left, target.left)) - 48;
+  const top = Math.floor(Math.min(source.top, target.top)) - 48;
+  const bounds = new DOMRect(
+    left, top,
+    Math.ceil(Math.max(source.right, target.right)) + 48 - left,
+    Math.ceil(Math.max(source.bottom, target.bottom)) + 48 - top,
+  );
   const canvas = document.createElement("canvas");
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
   const context = canvas.getContext("2d");
   if (!context) {
     throw new Error("Could not create the particle flow canvas context.");
   }
 
-  canvas.width = Math.ceil(window.innerWidth * pixelRatio);
-  canvas.height = Math.ceil(window.innerHeight * pixelRatio);
+  canvas.width = Math.ceil(bounds.width * pixelRatio);
+  canvas.height = Math.ceil(bounds.height * pixelRatio);
   canvas.setAttribute("aria-hidden", "true");
+  canvas.dataset.html2canvasIgnore = "true";
   Object.assign(canvas.style, {
     position: "fixed",
-    inset: "0",
-    width: `${window.innerWidth}px`,
-    height: `${window.innerHeight}px`,
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${bounds.width}px`,
+    height: `${bounds.height}px`,
     zIndex: "1200",
     pointerEvents: "none",
   });
 
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.scale(pixelRatio, pixelRatio);
+  context.translate(-left, -top);
   document.body.appendChild(canvas);
 
-  return { canvas, context };
+  return { canvas, context, bounds };
 }
 
 function easeInOutCubic(progress: number) {
@@ -210,316 +218,169 @@ function easeInOutCubic(progress: number) {
     : 1 - (-2 * progress + 2) ** 3 / 2;
 }
 
+function prepareFlow(
+  source: ElementSnapshot,
+  destination: DOMRect,
+  targets: Particle[] | undefined,
+  direction: -1 | 1,
+): FlowParticle[] {
+  return source.particles.map((particle, index) => {
+    const x = particle.x + source.rect.left;
+    const y = particle.y + source.rect.top;
+    const target = targets?.[Math.floor(index * targets.length / source.particles.length)];
+    const dx = destination.left + (target?.x ?? particle.x * destination.width / source.rect.width) - x;
+    const dy = destination.top + (target?.y ?? particle.y * destination.height / source.rect.height) - y;
+    const seed = x * 0.37 + y * 0.61 + index * 0.19;
+    const curve = (seededValue(seed + 7.7) - 0.5) * 68 / Math.max(1, Math.hypot(dx, dy));
+    return {
+      ...particle, x, y, dx, dy,
+      bendX: direction * 12 - dy * curve,
+      bendY: dx * curve,
+      delay: seededValue(seed + 3.1) * 95,
+    };
+  });
+}
+
 function ParticleFlowGroup({
   children,
   transitionKey,
   direction,
-  maxParticles = 6200,
+  maxParticles = 4600,
   contentVersion = "en",
   disabled = false,
   sx,
   ...boxProps
 }: ParticleFlowGroupProps) {
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const snapshotRef = useRef<ElementSnapshot | null>(null);
+  const snapshots = useRef(new Map<boolean, ElementSnapshot>());
   const previousKeyRef = useRef(transitionKey);
   const previousContentVersionRef = useRef(contentVersion);
 
   useLayoutEffect(() => {
-    if (disabled) {
-      snapshotRef.current = null;
-      previousKeyRef.current = transitionKey;
-      return;
+    const cache = snapshots.current;
+    const previousKey = previousKeyRef.current;
+    previousKeyRef.current = transitionKey;
+    const versionChanged = previousContentVersionRef.current !== contentVersion;
+    if (disabled || versionChanged) {
+      previousContentVersionRef.current = contentVersion;
+      cache.clear();
     }
-
-    if (!rootRef.current) return undefined;
+    if (disabled || !rootRef.current) return;
     const root = rootRef.current;
 
-    if (previousContentVersionRef.current !== contentVersion) {
-      previousContentVersionRef.current = contentVersion;
-      snapshotRef.current = null;
-    }
-
     let active = true;
-    let animationFrame: number | undefined;
-    let sourceOverlay: HTMLElement | null;
+    const destination = root.getBoundingClientRect();
+    const limit = Math.min(maxParticles, Math.round(3.2 * window.innerWidth));
+    const previous = cache.get(previousKey);
+    const cached = cache.get(transitionKey);
+    const sameSize = cached && cached.rect.width === destination.width &&
+      cached.rect.height === destination.height;
+    let target = sameSize ? { ...cached, rect: destination, scrollY: window.scrollY } : undefined;
 
-    if (
-      previousKeyRef.current === transitionKey ||
-      reduceMotion ||
-      !snapshotRef.current?.particles.length
-    ) {
-      previousKeyRef.current = transitionKey;
-
-      captureElementSnapshot(root, maxParticles)
-        .then((snapshot) => {
-          if (active) {
-            snapshotRef.current = snapshot;
-          }
-        })
-        .catch(() => {
-          if (active) snapshotRef.current = null;
+    // Keep just the two silhouettes. Reuse local pixel positions even when
+    // the group has moved, but never reuse a differently wrapped paragraph.
+    const capture = async (rect = destination) => {
+      try {
+        const snapshot = await captureElementSnapshot(root, rect, limit);
+        if (!active) return;
+        target = snapshot;
+        cache.set(transitionKey, snapshot);
+      } catch {
+        if (active) cache.delete(transitionKey);
+      }
+    };
+    if (target) cache.set(transitionKey, target);
+    if (previousKey === transitionKey || !previous?.particles.length) {
+      const prepareSnapshot = () => {
+        void document.fonts.ready.then(() => {
+          if (active) return capture(root.getBoundingClientRect());
         });
-
+      };
+      // Avoid rasterizing every intermediate width while dragging the window.
+      const timer = !target && versionChanged ? window.setTimeout(prepareSnapshot, 100) : undefined;
+      if (!target && !versionChanged) prepareSnapshot();
       return () => {
         active = false;
+        window.clearTimeout(timer);
       };
     }
 
-    previousKeyRef.current = transitionKey;
-
-    const previousSnapshot = snapshotRef.current;
-    const particles: FlowParticle[] = previousSnapshot.particles.map((particle, index) => {
-      const seed = particle.x * 0.37 + particle.y * 0.61 + index * 0.19;
-
-      return {
-        ...particle,
-        delay: seededValue(seed + 3.1) * 125,
-        curve: (seededValue(seed + 7.7) - 0.5) * 68,
-      };
-    });
-    sourceOverlay = createSourceOverlay(previousSnapshot);
-    const { canvas, context } = createFlowCanvas();
-    const startTime = performance.now();
-    const originalTransitionProperty = root.style.transitionProperty;
-    let targetSnapshot: ElementSnapshot | null = null;
-    let targetCaptureStarted = false;
-    let targetWaitStarted: number | null = null;
-    let accumulatedTargetWait = 0;
-
-    const flowCanvas = canvas;
-    const layoutContainer = root.parentElement;
-    const originalLayoutTransitionProperty =
-      layoutContainer?.style.transitionProperty ?? "";
-    root.style.transitionProperty = "none";
-    if (layoutContainer) {
-      layoutContainer.style.transitionProperty = "none";
-    }
+    const source = {
+      ...previous,
+      rect: new DOMRect(
+        previous.rect.left, previous.rect.top + previous.scrollY - window.scrollY,
+        previous.rect.width, previous.rect.height,
+      ),
+    };
+    const overlay = createSourceOverlay(source);
+    const { canvas, context, bounds } = createFlowCanvas(source.rect, destination);
     root.style.opacity = "0";
-    root.getBoundingClientRect();
+    if (!target) void capture();
 
-    function beginTargetCapture() {
-      if (targetCaptureStarted) return;
-      targetCaptureStarted = true;
-
-      captureElementSnapshot(root, maxParticles)
-        .then((snapshot) => {
-          if (!active) return;
-          targetSnapshot = snapshot;
-          snapshotRef.current = snapshot;
-        })
-        .catch(() => {
-          if (!active) return;
-          if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
-          snapshotRef.current = null;
-          root.style.opacity = "";
-          root.style.transitionProperty = originalTransitionProperty;
-          if (layoutContainer) {
-            layoutContainer.style.transitionProperty =
-              originalLayoutTransitionProperty;
-          }
-          sourceOverlay?.remove();
-          sourceOverlay = null;
-          flowCanvas.remove();
-        });
-    }
-
+    const startTime = performance.now();
+    let frame: number;
+    let paths: FlowParticle[] | undefined;
+    let pathTargets: Particle[] | undefined;
     function drawFrame(now: number) {
-      let elapsed = Math.max(
-        0,
-        now - startTime - accumulatedTargetWait,
-      );
-
-      if (!targetSnapshot && elapsed >= DISSOLVE_DURATION) {
-        targetWaitStarted ??= now;
-        elapsed = DISSOLVE_DURATION;
-      } else if (targetSnapshot && targetWaitStarted !== null) {
-        accumulatedTargetWait += now - targetWaitStarted;
-        targetWaitStarted = null;
-        elapsed = Math.max(
-          0,
-          now - startTime - accumulatedTargetWait,
-        );
-      }
-
-      const progress = Math.min(elapsed / PARTICLE_DURATION, 1);
-      const dissolveProgress = Math.min(elapsed / DISSOLVE_DURATION, 1);
+      const elapsed = Math.max(0, now - startTime);
+      const dissolve = Math.min(1, elapsed / DISSOLVE_DURATION);
       const flowElapsed = Math.max(0, elapsed - DISSOLVE_DURATION);
-      const flowProgress = Math.min(flowElapsed / FLOW_DURATION, 1);
-      const reassembleElapsed = Math.max(
-        0,
-        elapsed - DISSOLVE_DURATION - FLOW_DURATION,
-      );
-      const reassembleProgress = Math.min(
-        reassembleElapsed / REASSEMBLE_DURATION,
-        1,
-      );
-      const particleFormationProgress =
-        easeInOutCubic(
-          Math.min(1, dissolveProgress / 0.58),
-        );
-      const sourceFadeProgress = easeInOutCubic(
-        Math.min(
-          1,
-          Math.max(0, (dissolveProgress - 0.58) / 0.42),
-        ),
-      );
-      const contentRevealProgress = Math.min(
-        1,
-        Math.max(0, (reassembleProgress - 0.22) / 0.78),
-      );
-      const easedContentReveal =
-        1 - (1 - contentRevealProgress) ** 2;
-      const liveContentProgress = Math.min(
-        1,
-        Math.max(0, (reassembleProgress - 0.72) / 0.28),
-      );
-      const easedLiveContent =
-        1 - (1 - liveContentProgress) ** 2;
-      const particleOpacity =
-        flowProgress < 1
-          ? particleFormationProgress
-          : 1 - easedContentReveal;
-      const liveRect = root.getBoundingClientRect();
+      const rebuild = Math.min(1, Math.max(0, (flowElapsed - FLOW_DURATION) / REASSEMBLE_DURATION));
+      const reveal = 1 - (1 - Math.max(0, (rebuild - 0.22) / 0.78)) ** 2;
+      const live = target ? 1 - (1 - Math.max(0, (rebuild - 0.72) / 0.28)) ** 2 : reveal;
+      const opacity = easeInOutCubic(Math.min(1, dissolve / 0.58)) * (1 - reveal);
 
-      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      context.clearRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      const fade = Math.max(0, (dissolve - 0.58) / 0.42);
+      overlay.style.opacity = String(1 - easeInOutCubic(fade));
 
-      if (sourceOverlay) {
-        sourceOverlay.style.opacity = String(1 - sourceFadeProgress);
-
-        if (dissolveProgress >= 1) {
-          sourceOverlay.remove();
-          sourceOverlay = null;
-        }
-      } else if (dissolveProgress < 1 && previousSnapshot.image) {
-        context.save();
-        context.globalAlpha = 1 - sourceFadeProgress;
-        context.drawImage(
-          previousSnapshot.image,
-          previousSnapshot.rect.left,
-          previousSnapshot.rect.top,
-          previousSnapshot.rect.width,
-          previousSnapshot.rect.height,
-        );
-        context.restore();
+      if (target && reveal > 0) {
+        context.globalAlpha = reveal * (1 - live);
+        context.drawImage(target.image, destination.x, destination.y, destination.width, destination.height);
       }
 
-      if (
-        contentRevealProgress > 0 &&
-        targetSnapshot?.image
-      ) {
-        context.save();
-        context.globalAlpha =
-          easedContentReveal * (1 - easedLiveContent);
-        context.drawImage(
-          targetSnapshot.image,
-          targetSnapshot.rect.left,
-          targetSnapshot.rect.top,
-          targetSnapshot.rect.width,
-          targetSnapshot.rect.height,
-        );
-        context.restore();
+      // Never pause the slide for a cold html2canvas capture. Start with
+      // proportional paths if needed, then refine them early in the flow.
+      if (!paths || (target && !pathTargets && flowElapsed < 110)) {
+        pathTargets = target?.particles;
+        paths = prepareFlow(source, destination, pathTargets, direction);
       }
-
-      particles.forEach((particle, index) => {
-        const exactTargets = targetSnapshot?.particles;
-        const exactTarget = exactTargets?.length
-          ? exactTargets[
-              Math.floor(index * (exactTargets.length / particles.length))
-            ]
-          : null;
-        const targetX =
-          exactTarget?.x ??
-          liveRect.left + particle.normalizedX * liveRect.width;
-        const targetY =
-          exactTarget?.y ??
-          liveRect.top + particle.normalizedY * liveRect.height;
-        const localProgress = Math.min(
-          1,
-          Math.max(
-            0,
-            (flowElapsed - particle.delay) /
-              (FLOW_DURATION - particle.delay),
-          ),
-        );
-        const travelProgress = easeInOutCubic(localProgress);
-        const deltaX = targetX - particle.x;
-        const deltaY = targetY - particle.y;
-        const distance = Math.max(1, Math.hypot(deltaX, deltaY));
-        const curveProgress = Math.sin(travelProgress * Math.PI);
-        const directionBias = direction * 12 * curveProgress;
-        const x =
-          particle.x +
-          deltaX * travelProgress -
-          (deltaY / distance) * particle.curve * curveProgress +
-          directionBias;
-        const y =
-          particle.y +
-          deltaY * travelProgress +
-          (deltaX / distance) * particle.curve * curveProgress;
-
+      for (const particle of paths) {
+        const progress = easeInOutCubic(Math.min(1, Math.max(0,
+          (flowElapsed - particle.delay) / (FLOW_DURATION - particle.delay),
+        )));
+        const bend = Math.sin(progress * Math.PI);
+        context.globalAlpha = particle.alpha * opacity;
+        context.fillStyle = particle.color;
         context.beginPath();
-        context.fillStyle = `rgba(${particle.red}, ${particle.green}, ${particle.blue}, ${particle.alpha * particleOpacity})`;
         context.arc(
-          x,
-          y,
-          particle.radius * (1 + curveProgress * 0.22),
-          0,
-          Math.PI * 2,
+          particle.x + particle.dx * progress + particle.bendX * bend,
+          particle.y + particle.dy * progress + particle.bendY * bend,
+          particle.radius * (1 + bend * 0.22), 0, Math.PI * 2,
         );
         context.fill();
-      });
+      }
 
-      root.style.opacity = targetSnapshot
-        ? String(easedLiveContent)
-        : String(easedContentReveal);
-
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(drawFrame);
+      root.style.opacity = String(live);
+      if (elapsed < PARTICLE_DURATION) {
+        frame = requestAnimationFrame(drawFrame);
       } else {
-        root.style.opacity = "1";
-        flowCanvas.remove();
-
-        animationFrame = requestAnimationFrame(() => {
-          if (!active) return;
-          root.style.opacity = "";
-          root.style.transitionProperty = originalTransitionProperty;
-          if (layoutContainer) {
-            layoutContainer.style.transitionProperty =
-              originalLayoutTransitionProperty;
-          }
-        });
-
-        captureElementSnapshot(root, maxParticles)
-          .then((snapshot) => {
-            if (!active) return;
-            snapshotRef.current = snapshot;
-          })
-          .catch(() => {
-            if (active) snapshotRef.current = null;
-          });
+        restore();
       }
     }
 
-    beginTargetCapture();
-    drawFrame(performance.now());
-
+    function restore() {
+      root.style.opacity = "";
+      overlay.remove();
+      canvas.remove();
+    }
+    frame = requestAnimationFrame(drawFrame);
     return () => {
       active = false;
-      if (animationFrame !== undefined) {
-        cancelAnimationFrame(animationFrame);
-      }
-      root.style.opacity = "";
-      root.style.transitionProperty = originalTransitionProperty;
-      if (layoutContainer) {
-        layoutContainer.style.transitionProperty =
-          originalLayoutTransitionProperty;
-      }
-      sourceOverlay?.remove();
-      flowCanvas?.remove();
+      cancelAnimationFrame(frame);
+      restore();
     };
-  }, [contentVersion, direction, disabled, maxParticles, reduceMotion, transitionKey]);
+  }, [contentVersion, direction, disabled, maxParticles, transitionKey]);
 
   return (
     <Box ref={rootRef} {...boxProps} sx={sx}>

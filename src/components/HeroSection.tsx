@@ -36,16 +36,16 @@ function renderPanel(panel: CardPanelId, disableRipple: boolean) {
 }
 
 interface HeroSectionProps extends NavigationProps {
-  isPortrait: boolean;
+  instant: boolean;
   layoutVersion: string;
 }
 
-function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }: HeroSectionProps) {
+function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: HeroSectionProps) {
   const { language, profile, uiText } = useContent();
   const hasActivePanel = activePanel !== "home";
   const [hasPanelInLayout, setHasPanelInLayout] = useState(hasActivePanel);
 
-  if (isPortrait && hasPanelInLayout !== hasActivePanel) {
+  if (instant && hasPanelInLayout !== hasActivePanel) {
     setHasPanelInLayout(hasActivePanel);
   }
 
@@ -68,20 +68,22 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
       id="home"
       component="section"
       sx={{
-        py: { xs: 4, md: 6 },
+        width: "100%",
+        py: "clamp(24px, 4vh, 48px)",
         overflowX: "clip",
         [PORTRAIT_LAYOUT]: {
-          width: "100%",
-          py: hasPanelInLayout ? 3 : { xs: 4, sm: 6 },
+          py: hasPanelInLayout ? 2.5 : { xs: 4, sm: 6 },
+          "@media (max-height: 500px)": { py: 2 },
           overflowX: "clip",
           overflowY: "visible",
         },
       }}
     >
       <Container maxWidth="lg" sx={{
+        px: { md: 4, lg: 3 },
         [PORTRAIT_LAYOUT]: {
-          maxWidth: 720,
-          px: { xs: 3, sm: 4 },
+          maxWidth: 760,
+          px: { xs: hasPanelInLayout ? 1.75 : 2.5, sm: 3 },
         },
       }}>
         <Box
@@ -92,36 +94,33 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               xs: "1fr",
               md: hasPanelInLayout ? "1fr 1.2fr" : "1fr",
             },
-            gap: { xs: 4, md: 8 },
+            gap: { xs: 4, md: 5, lg: 7 },
             alignItems: "center",
-            transition: "all 500ms ease",
             [PORTRAIT_LAYOUT]: {
               gridTemplateColumns: "minmax(0, 1fr)",
               gap: 0,
               alignItems: "start",
-              transition: "none",
             },
           }}
         >
           <ParticleFlowGroup
             contentVersion={`${language}:${layoutVersion}`}
-            disabled={isPortrait}
+            disabled={instant}
             transitionKey={hasPanelInLayout}
             direction={hasPanelInLayout ? -1 : 1}
             sx={{
               maxWidth: hasPanelInLayout ? 680 : 760,
+              color: "#152439",
               mx: hasPanelInLayout ? 0 : "auto",
               transform: hasPanelInLayout
                 ? "translateX(-10px)"
                 : "translateX(0)",
-              transition: "all 500ms ease",
               [PORTRAIT_LAYOUT]: {
                 display: hasPanelInLayout ? "none" : "block",
                 width: "100%",
                 maxWidth: "none",
                 mx: 0,
                 transform: "none",
-                transition: "none",
               },
             }}
           >
@@ -130,9 +129,10 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               sx={{
                 color: "primary.main",
                 fontWeight: 700,
-                letterSpacing: 1.5,
+                letterSpacing: 1.35,
+                lineHeight: 1.6,
+                display: "block",
                 [PORTRAIT_LAYOUT]: {
-                  display: "block",
                   fontSize: "0.625rem",
                   lineHeight: 1.8,
                   letterSpacing: 1.2,
@@ -146,15 +146,15 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               variant="h2"
               component="h1"
               sx={{
-                mt: 1,
-                fontWeight: 800,
+                mt: 1.5,
+                fontWeight: 700,
+                letterSpacing: "-0.035em",
                 lineHeight: 1.1,
                 fontSize: {
                   xs: "2.6rem",
-                  md: hasPanelInLayout ? "3.2rem" : "4rem",
+                  md: hasPanelInLayout ? "clamp(2.4rem, 4.15vw, 3.2rem)" : "4rem",
                 },
                 [PORTRAIT_LAYOUT]: {
-                  mt: 1.5,
                   fontSize: "clamp(2rem, 8.5vw, 3rem)",
                   lineHeight: 1.15,
                   letterSpacing: "-0.025em",
@@ -168,7 +168,8 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               variant="h5"
               sx={{
                 mt: 2,
-                color: "text.secondary",
+                color: "#40536a",
+                fontSize: hasPanelInLayout ? "clamp(1.125rem, 1.85vw, 1.5rem)" : "1.5rem",
                 lineHeight: 1.5,
                 [PORTRAIT_LAYOUT]: {
                   mt: 2.5,
@@ -184,7 +185,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               variant="body1"
               sx={{
                 mt: 3,
-                color: "text.secondary",
+                color: "#53657a",
                 lineHeight: 1.8,
                 [PORTRAIT_LAYOUT]: {
                   mt: 2,
@@ -203,7 +204,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               <Button
                 variant="contained"
                 size="large"
-                disableRipple={isPortrait}
+                disableRipple={instant}
                 onClick={handleMainButtonClick}
                 endIcon={<ArrowForwardIcon />}
                 sx={{
@@ -232,7 +233,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               }}
             >
               <IconButton
-                disableRipple={isPortrait}
+                disableRipple={instant}
                 href={profile.socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -243,7 +244,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               </IconButton>
 
               <IconButton
-                disableRipple={isPortrait}
+                disableRipple={instant}
                 href={profile.socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -254,7 +255,7 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
               </IconButton>
 
               <IconButton
-                disableRipple={isPortrait}
+                disableRipple={instant}
                 href={profile.socialLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -269,9 +270,9 @@ function HeroSection({ activePanel, setActivePanel, isPortrait, layoutVersion }:
           <CardFlipTransition
             activePanel={activePanel}
             onPresenceChange={setHasPanelInLayout}
-            renderPanel={(panel) => renderPanel(panel, isPortrait)}
+            renderPanel={(panel) => renderPanel(panel, instant)}
             layoutVersion={layoutVersion}
-            instant={isPortrait}
+            instant={instant}
           />
         </Box>
       </Container>

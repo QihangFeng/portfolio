@@ -9,8 +9,8 @@ const uiText: UiText = {
     { label: "联系", value: "contact" },
   ],
   hero: {
-    eyebrow: "软件工程作品集 · 开发中",
-    start: "开始",
+    eyebrow: "全栈开发与人工智能",
+    start: "探索我的作品",
     next: "下一项",
   },
   social: {

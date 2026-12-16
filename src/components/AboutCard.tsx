@@ -12,18 +12,7 @@ function AboutCard() {
   return (
     <LiquidGlassCard
       sx={{
-        p: { xs: 3, md: 4 },
-        borderRadius: 4,
-        border: "1px solid",
-        height: "75vh",
-        overflow: "auto",
-        borderColor: "divider",
-        backgroundColor: "#fafafa",
         [PORTRAIT_LAYOUT]: {
-          p: { xs: 2.5, sm: 3 },
-          height: "auto",
-          maxHeight: "none",
-          overflow: "visible",
           "& .MuiTypography-h5": { fontSize: "1.2rem", lineHeight: 1.35 },
           "& .MuiTypography-h6": { fontSize: "1rem", lineHeight: 1.4 },
           "& .MuiTypography-body2": { lineHeight: 1.5 },
@@ -55,9 +44,9 @@ function AboutCard() {
         >
           <Avatar
             sx={{
-              width: 150,
-              height: 150,
-              fontSize: 44,
+              width: "clamp(96px, 10vw, 128px)",
+              height: "clamp(96px, 10vw, 128px)",
+              fontSize: 40,
               fontWeight: 800,
               bgcolor: "primary.main",
               [PORTRAIT_LAYOUT]: {
@@ -167,9 +156,9 @@ function AboutCard() {
               sx={{
                 p: 2,
                 borderRadius: 3,
-                backgroundColor: "white",
-                border: "1px solid",
-                borderColor: "divider",
+                backgroundColor: "rgba(255,255,255,.64)",
+                border: "1px solid rgba(78,118,161,.13)",
+                [PORTRAIT_LAYOUT]: { px: 1.5 },
               }}
             >
               <Typography variant="h6">{experience.title}</Typography>
@@ -234,9 +223,9 @@ function AboutCard() {
                 sx={{
                   p: 2,
                   borderRadius: 3,
-                  backgroundColor: "white",
-                  border: "1px solid",
-                  borderColor: "divider",
+                  backgroundColor: "rgba(255,255,255,.64)",
+                  border: "1px solid rgba(78,118,161,.13)",
+                  [PORTRAIT_LAYOUT]: { px: 1.5 },
                 }}
               >
                 <Typography variant="h6">{education.degree}</Typography>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, TransitionEvent } from "react";
-import { Box, useMediaQuery } from "@mui/material";
+import { Box } from "@mui/material";
+import { HALF_FLIP_DURATION, SLIDE_DURATION } from "../theme/motion";
 import type { CardPanelId, PanelId } from "../types/navigation";
 
 interface CardFlipTransitionProps {
@@ -29,10 +30,8 @@ type TransitionPhase =
   | "preparing-flip-in"
   | RestPhase;
 
-const HALF_FLIP_DURATION = 220;
-const SLIDE_DURATION = 480;
-const SLIDE_ENTER_EASING = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
-const SLIDE_EXIT_EASING = "cubic-bezier(0.55, 0.06, 0.68, 0.19)";
+const SLIDE_ENTER_EASING = "cubic-bezier(0.35, 0, 0.3, 1)";
+const SLIDE_EXIT_EASING = "cubic-bezier(0.48, 0, 0.68, 1)";
 const PANEL_ORDER: readonly CardPanelId[] = ["about", "skills", "projects", "contact"];
 
 function getFlipDirection(
@@ -51,7 +50,6 @@ function CardFlipTransition({
   layoutVersion = "",
   instant = false,
 }: CardFlipTransitionProps) {
-  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const requestedPanel = activePanel === "home" ? null : activePanel;
   const [displayedPanel, setDisplayedPanel] = useState<CardPanelId | null>(requestedPanel);
   const [rotation, setRotation] = useState(0);
@@ -169,7 +167,7 @@ function CardFlipTransition({
     if (instant) return;
 
     const frame = requestAnimationFrame(() => {
-      if (reduceMotion || layoutChanged) {
+      if (layoutChanged) {
         if (frameRef.current !== null) {
           cancelAnimationFrame(frameRef.current);
           frameRef.current = null;
@@ -192,7 +190,7 @@ function CardFlipTransition({
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [instant, layoutVersion, onPresenceChange, requestedPanel, reduceMotion, startTransition]);
+  }, [instant, layoutVersion, onPresenceChange, requestedPanel, startTransition]);
 
   useEffect(() => {
     return () => {
@@ -272,7 +270,7 @@ function CardFlipTransition({
       ref={containerRef}
       sx={{
         minWidth: 0,
-        perspective: "1200px",
+        perspective: instant ? "none" : "1200px",
         ...(detachedLayout && {
           position: "fixed",
           left: `${detachedLayout.left}px`,
@@ -288,10 +286,10 @@ function CardFlipTransition({
         onTransitionEnd={instant ? undefined : handleTransitionEnd}
         sx={{
           minWidth: 0,
-          transform: `translateX(${slideOffset}) rotateY(${rotation}deg)`,
+          transform: instant ? "none" : `translateX(${slideOffset}) rotateY(${rotation}deg)`,
           transformOrigin: "center",
-          transformStyle: "preserve-3d",
-          backfaceVisibility: "hidden",
+          transformStyle: instant ? "flat" : "preserve-3d",
+          backfaceVisibility: instant ? "visible" : "hidden",
           opacity,
           pointerEvents: isAnimating ? "none" : "auto",
           transition: transitionEnabled

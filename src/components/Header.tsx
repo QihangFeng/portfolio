@@ -5,9 +5,10 @@ import type { NavigationProps } from "../types/navigation";
 
 interface HeaderProps extends NavigationProps {
   isPortrait: boolean;
+  instant: boolean;
 }
 
-function Header({ activePanel, setActivePanel, isPortrait }: HeaderProps) {
+function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProps) {
   const { language, setLanguage, uiText, profile } = useContent();
   const buttonWidth = 96;
   const gap = 24;
@@ -22,8 +23,8 @@ function Header({ activePanel, setActivePanel, isPortrait }: HeaderProps) {
         elevation={0}
         sx={{
           color: "text.primary",
-          backgroundColor: "rgba(255,255,255,0.96)",
-          backdropFilter: "blur(16px)",
+          backgroundColor: "#fff",
+          "@media (max-height: 500px)": { position: "static" },
           borderBottom: "1px solid rgba(100,116,139,0.14)",
           pt: "env(safe-area-inset-top, 0px)",
           zIndex: 1300,
@@ -32,6 +33,7 @@ function Header({ activePanel, setActivePanel, isPortrait }: HeaderProps) {
         <Toolbar
           sx={{
             minHeight: "64px !important",
+            "@media (max-height: 500px)": { minHeight: "52px !important" },
             px: { xs: 2.5, sm: 4 },
             gap: 1.5,
             maxWidth: 760,
@@ -124,6 +126,8 @@ function Header({ activePanel, setActivePanel, isPortrait }: HeaderProps) {
               return (
                 <Button
                   key={item.value}
+                  disableRipple={instant}
+                  aria-current={activePanel === item.value ? "page" : undefined}
                   onClick={() => setActivePanel(item.value)}
                   sx={{
                     width: "var(--nav-button-width)",
@@ -155,6 +159,7 @@ function Header({ activePanel, setActivePanel, isPortrait }: HeaderProps) {
       </Container>
       <Button
         variant="outlined"
+        disableRipple={instant}
         aria-label={uiText.language.switchLabel}
         lang={language === "en" ? "zh-CN" : "en"}
         onClick={() => setLanguage(current => current === "en" ? "zh-CN" : "en")}

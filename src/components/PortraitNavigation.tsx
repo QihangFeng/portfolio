@@ -32,8 +32,7 @@ function PortraitNavigation({ activePanel, setActivePanel }: NavigationProps) {
         zIndex: 1300,
         pb: "env(safe-area-inset-bottom, 0px)",
         borderTop: "1px solid rgba(100, 116, 139, 0.18)",
-        backgroundColor: "rgba(255,255,255,0.96)",
-        backdropFilter: "blur(16px)",
+        backgroundColor: "#fff",
         boxShadow: "0 -4px 20px rgba(15,23,42,0.045)",
       }}
     >
@@ -41,7 +40,7 @@ function PortraitNavigation({ activePanel, setActivePanel }: NavigationProps) {
         showLabels
         value={activePanel}
         onChange={(_, value: PanelId) => setActivePanel(value)}
-        sx={{ height: 72, maxWidth: 600, mx: "auto", backgroundColor: "transparent" }}
+        sx={{ height: "var(--nav-height)", maxWidth: 600, mx: "auto", backgroundColor: "transparent" }}
       >
         {uiText.navigation.map((item) => (
           <BottomNavigationAction

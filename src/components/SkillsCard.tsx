@@ -26,19 +26,7 @@ function SkillsCard() {
   return (
     <LiquidGlassCard
       sx={{
-        p: { xs: 3, md: 4 },
-        borderRadius: 4,
-        border: "1px solid",
-        borderColor: "divider",
-        height: { md: "75vh" },
-        overflowY: "auto",
-        backgroundColor: "#fafafa",
         [PORTRAIT_LAYOUT]: {
-          p: { xs: 2.5, sm: 3 },
-          height: "auto",
-          maxHeight: "none",
-          overflow: "visible",
-          "& .MuiTypography-h4": { fontSize: "1.75rem", lineHeight: 1.25 },
           "& .MuiTypography-h6": { fontSize: "1.05rem", lineHeight: 1.4 },
         },
       }}
@@ -60,7 +48,7 @@ function SkillsCard() {
           sx={{
             display: "grid",
             gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
-            gap: 2.5,
+            gap: 1.5,
             alignItems: "stretch",
             [PORTRAIT_LAYOUT]: {
               gridTemplateColumns: {
@@ -78,21 +66,12 @@ function SkillsCard() {
                 p: 2,
                 minWidth: 0,
                 borderRadius: 3,
-                backgroundColor: "white",
-                border: "1px solid",
-                borderColor: "divider",
-                transition: "all 250ms ease",
-                "&:hover": {
-                  transform: "translateY(-4px)",
-                  boxShadow: 3,
-                },
-                [PORTRAIT_LAYOUT]: {
-                  p: 2,
-                  "&:hover": { transform: "none", boxShadow: "none" },
-                },
+                backgroundColor: "rgba(255,255,255,.64)",
+                border: "1px solid rgba(78,118,161,.13)",
+                [PORTRAIT_LAYOUT]: { p: 1.5 },
               }}
             >
-              <Stack direction="row" spacing={1.5}>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Box
                   sx={{
                     color: "primary.main",
@@ -103,7 +82,9 @@ function SkillsCard() {
                   {skillIcons[group.id]}
                 </Box>
 
-                <Typography variant="h6">{group.title}</Typography>
+                <Typography variant="h6" sx={{ fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.4 }}>
+                  {group.title}
+                </Typography>
               </Stack>
 
               <Stack
@@ -111,7 +92,7 @@ function SkillsCard() {
                 spacing={1}
                 useFlexGap
                 sx={{
-                  mt: 2,
+                  mt: 1.5,
                   flexWrap: "wrap",
                   [PORTRAIT_LAYOUT]: { mt: 1.5, gap: 0.75 },
                 }}
@@ -120,10 +101,14 @@ function SkillsCard() {
                   <Chip
                     key={skill}
                     label={skill}
-                    variant="outlined"
                     sx={{
+                      fontSize: "0.8125rem",
                       fontWeight: 600,
-                      borderRadius: 2,
+                      color: "#294e76",
+                      bgcolor: "rgba(34,108,178,.08)",
+                      borderRadius: 1.5,
+                      height: 28,
+                      "& .MuiChip-label": { px: 1 },
                       [PORTRAIT_LAYOUT]: { fontSize: "0.75rem", height: 28 },
                     }}
                   />
