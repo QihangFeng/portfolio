@@ -2,6 +2,7 @@ import { AppBar, Avatar, Box, Button, Container, Toolbar, Typography } from "@mu
 import TranslateIcon from "@mui/icons-material/Translate";
 import { useContent } from "../content/useContent";
 import type { NavigationProps } from "../types/navigation";
+import { panelLink } from "../pages";
 
 interface HeaderProps extends NavigationProps {
   isPortrait: boolean;
@@ -131,7 +132,7 @@ function Header({ activePanel, setActivePanel, isPortrait, instant }: HeaderProp
                   key={item.value}
                   disableRipple={instant}
                   aria-current={activePanel === item.value ? "page" : undefined}
-                  onClick={() => setActivePanel(item.value)}
+                  {...panelLink(item.value, setActivePanel)}
                   sx={{
                     width: "var(--nav-button-width)",
                     minWidth: 0,

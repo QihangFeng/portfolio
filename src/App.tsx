@@ -9,10 +9,12 @@ import type { PanelId } from "./types/navigation";
 import { useContent } from "./content/useContent";
 import { usePortraitLayout } from "./hooks/usePortraitLayout";
 import PortraitNavigation from "./components/PortraitNavigation";
+import { currentPanel, pathFor } from "./pages";
+import PageMetadata from "./components/PageMetadata";
 
-function App() {
-  const { language, profile } = useContent();
-  const [activePanel, setActivePanel] = useState<PanelId>("home");
+function App({ initialPanel }: { initialPanel: PanelId }) {
+  const { language } = useContent();
+  const [activePanel, setActivePanel] = useState(initialPanel);
   const { isPortrait, layoutVersion } = usePortraitLayout();
   // A touch-capable widescreen laptop can still have a mouse as its primary input.
   const touchLayout = useMediaQuery(
@@ -23,6 +25,7 @@ function App() {
 
   function navigateToPanel(update: SetStateAction<PanelId>) {
     const panel = typeof update === "function" ? update(activePanel) : update;
+    if (panel !== activePanel) window.history.pushState(null, "", pathFor(panel));
     if (isPortrait && panel !== activePanel) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
@@ -31,8 +34,13 @@ function App() {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = profile.siteTitle;
-  }, [language, profile.siteTitle]);
+  }, [language]);
+
+  useEffect(() => {
+    const restorePanel = () => setActivePanel(currentPanel());
+    window.addEventListener("popstate", restorePanel);
+    return () => window.removeEventListener("popstate", restorePanel);
+  }, []);
 
   return (
     <Box
@@ -55,6 +63,7 @@ function App() {
         }),
       }}
     >
+      <PageMetadata panel={activePanel} />
       <Header
         activePanel={activePanel}
         setActivePanel={navigateToPanel}

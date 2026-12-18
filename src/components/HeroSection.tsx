@@ -14,6 +14,7 @@ import LinkedInIcon from "@mui/icons-material/LinkedIn";
 import YouTubeIcon from "@mui/icons-material/YouTube";
 
 import AboutCard from "./AboutCard";
+import { panelLink, panels } from "../pages";
 import SkillsCard from "./SkillsCard";
 import ProjectsCard from "./ProjectsCard";
 import ContactCard from "./ContactCard";
@@ -49,19 +50,7 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
     setHasPanelInLayout(hasActivePanel);
   }
 
-  function handleMainButtonClick() {
-    if (!hasActivePanel) {
-      setActivePanel("about");
-    } else if (activePanel === "about") {
-      setActivePanel("skills");
-    } else if (activePanel === "skills") {
-      setActivePanel("projects");
-    } else if (activePanel === "projects") {
-      setActivePanel("contact");
-    } else {
-      setActivePanel("about");
-    }
-  }
+  const nextPanel = panels[panels.indexOf(activePanel) + 1] ?? "about";
 
   return (
     <Box
@@ -207,7 +196,7 @@ function HeroSection({ activePanel, setActivePanel, instant, layoutVersion }: He
                 variant="contained"
                 size="large"
                 disableRipple={instant}
-                onClick={handleMainButtonClick}
+                {...panelLink(nextPanel, setActivePanel)}
                 endIcon={<ArrowForwardIcon />}
                 sx={{
                   minHeight: 46,

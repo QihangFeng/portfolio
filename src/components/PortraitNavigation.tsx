@@ -7,6 +7,7 @@ import WorkOutlineIcon from "@mui/icons-material/WorkOutlined";
 import MailOutlineIcon from "@mui/icons-material/MailOutlined";
 import { useContent } from "../content/useContent";
 import type { NavigationProps, PanelId } from "../types/navigation";
+import { panelLink } from "../pages";
 
 const navigationIcons = {
   home: <HomeOutlinedIcon />,
@@ -40,11 +41,12 @@ function PortraitNavigation({ activePanel, setActivePanel }: NavigationProps) {
       <BottomNavigation
         showLabels
         value={activePanel}
-        onChange={(_, value: PanelId) => setActivePanel(value)}
         sx={{ height: "var(--nav-height)", maxWidth: 600, mx: "auto", backgroundColor: "transparent" }}
       >
         {uiText.navigation.map((item) => (
           <BottomNavigationAction
+            component="a"
+            {...panelLink(item.value, setActivePanel)}
             key={item.value}
             disableRipple
             label={item.label}
