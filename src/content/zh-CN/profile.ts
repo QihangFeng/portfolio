@@ -7,7 +7,7 @@ const skillTitles: Record<SkillGroupId, string> = {
   machineLearning: "人工智能与机器学习",
   databases: "数据库与 ORM",
   foundations: "编程语言",
-  tools: "工具与工作流",
+  tools: "云平台与开发工具",
 };
 
 const projectText: Record<

@@ -7,7 +7,7 @@ const skillTitles: Record<SkillGroupId, string> = {
   machineLearning: "AI & Machine Learning",
   databases: "Databases & ORM",
   foundations: "Languages",
-  tools: "Tools & Workflow",
+  tools: "Cloud & Developer Tools",
 };
 
 const projectText: Record<
